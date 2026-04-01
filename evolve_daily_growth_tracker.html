@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evolve Daily — Cycle 2 Growth Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap');
+
+  @keyframes leaf-sway { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2deg)} }
+  @keyframes sparkle { 0%,100%{opacity:0.6;transform:scale(0.85)} 50%{opacity:1;transform:scale(1)} }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green:    #006400;
+    --brown:    #8B4513;
+    --offwhite: #F5F5DC;
+    --gold:     #FFD700;
+    --terra:    #E07A5F;
+    --gray:     #B0B0B0;
+    --stone:    #668CB3;
+    --bg:       #0e0e0b;
+    --surface:  #181810;
+    --border:   rgba(245,245,220,0.10);
+    --text:     #F5F5DC;
+    --muted:    rgba(245,245,220,0.45);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 40px 28px 56px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 32px;
+  }
+
+  .brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--offwhite);
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .accent {
+    height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    opacity: 0.35;
+    margin: 24px 0 28px;
+  }
+
+  /* Goal input cards */
+  .goal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .goal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+
+  .goal-card:hover {
+    border-color: rgba(245,245,220,0.2);
+  }
+
+  .goal-pillar {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .pillar-mind { color: var(--stone); }
+  .pillar-soul { color: var(--terra); }
+
+  .goal-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--offwhite);
+    margin-bottom: 12px;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-row label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    min-width: 50px;
+  }
+
+  .input-row input[type="number"] {
+    width: 56px;
+    background: rgba(245,245,220,0.06);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--offwhite);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    padding: 5px 8px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .input-row input[type="number"]:focus {
+    border-color: rgba(245,245,220,0.35);
+  }
+
+  .max-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .pct-badge {
+    margin-left: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gold);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* Garden */
+  .garden-wrap {
+    background: #f0ebe0;
+    border-radius: 12px;
+    padding: 6px;
+    margin-bottom: 20px;
+  }
+
+  /* Overall ring row */
+  .overall-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .overall-text .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .overall-text .big-pct {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--offwhite);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .overall-text .msg {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .target-note {
+    margin-top: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-align: center;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 520px) {
+    .goal-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 20px; }
+    body { padding: 28px 16px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="brand">Evolve Daily · Cycle 2</p>
+  <h1>The Skill Builder</h1>
+  <p class="subtitle">April 2 – June 24, 2026 · Goal progress tracker</p>
+</header>
+
+<div class="accent"></div>
+
+<div class="goal-grid">
+  <div class="goal-card">
+    <div class="goal-pillar pillar-mind">Mind</div>
+    <div class="goal-name">Upskilling &amp; MVP</div>
+    <div class="input-row">
+      <label>Earned</label>
+      <input type="number" id="up-earned" min="0" max="36" value="0" step="1" oninput="update()">
+      <span class="max-label">/ 36</span>
+      <span class="pct-badge" id="up-pct">0%</span>
+    </div>
+  </div>
+  <div class="goal-card">
+    <div class="goal-pillar pillar-mind">Mind</div>
+    <div class="goal-name">Reading</div>
+    <div class="input-row">
+      <label>Earned</label>
+      <input type="number" id="rd-earned" min="0" max="13" value="0" step="1" oninput="update()">
+      <span class="max-label">/ 13</span>
+      <span class="pct-badge" id="rd-pct">0%</span>
+    </div>
+  </div>
+  <div class="goal-card">
+    <div class="goal-pillar pillar-soul">Soul</div>
+    <div class="goal-name">Social Media</div>
+    <div class="input-row">
+      <label>Earned</label>
+      <input type="number" id="sm-earned" min="0" max="60" value="0" step="1" oninput="update()">
+      <span class="max-label">/ 60</span>
+      <span class="pct-badge" id="sm-pct">0%</span>
+    </div>
+  </div>
+  <div class="goal-card">
+    <div class="goal-pillar pillar-soul">Soul</div>
+    <div class="goal-name">Guitar</div>
+    <div class="input-row">
+      <label>Earned</label>
+      <input type="number" id="gt-earned" min="0" max="84" value="0" step="1" oninput="update()">
+      <span class="max-label">/ 84</span>
+      <span class="pct-badge" id="gt-pct">0%</span>
+    </div>
+  </div>
+</div>
+
+<div class="garden-wrap">
+  <svg id="garden" width="100%" viewBox="0 0 680 300" style="display:block;">
+    <rect width="680" height="300" fill="#f0ebe0" rx="10"/>
+    <rect x="0" y="255" width="680" height="45" fill="#c9b99a"/>
+    <rect x="0" y="265" width="680" height="35" fill="#b8a688"/>
+    <text x="340" y="290" text-anchor="middle" font-size="10" fill="#8B7355" font-family="'DM Mono', monospace" letter-spacing="0.14em">CYCLE 2 — THE SKILL BUILDER</text>
+
+    <g id="plant-up">
+      <rect x="68" y="222" width="104" height="46" rx="4" fill="#8B4513"/>
+      <rect x="62" y="214" width="116" height="14" rx="4" fill="#A0522D"/>
+      <line x1="120" y1="214" x2="120" y2="214" id="s-up" stroke="#3d6e2a" stroke-width="4" stroke-linecap="round"/>
+      <g id="leaves-up"></g>
+      <g id="flower-up"></g>
+    </g>
+    <text x="120" y="283" text-anchor="middle" font-size="10" fill="#5c4a2a" font-family="'Syne', sans-serif">Upskilling</text>
+
+    <g id="plant-rd">
+      <rect x="238" y="222" width="104" height="46" rx="4" fill="#8B4513"/>
+      <rect x="232" y="214" width="116" height="14" rx="4" fill="#A0522D"/>
+      <line x1="290" y1="214" x2="290" y2="214" id="s-rd" stroke="#3d6e2a" stroke-width="4" stroke-linecap="round"/>
+      <g id="leaves-rd"></g>
+      <g id="flower-rd"></g>
+    </g>
+    <text x="290" y="283" text-anchor="middle" font-size="10" fill="#5c4a2a" font-family="'Syne', sans-serif">Reading</text>
+
+    <g id="plant-sm">
+      <rect x="408" y="222" width="104" height="46" rx="4" fill="#8B4513"/>
+      <rect x="402" y="214" width="116" height="14" rx="4" fill="#A0522D"/>
+      <line x1="460" y1="214" x2="460" y2="214" id="s-sm" stroke="#3d6e2a" stroke-width="4" stroke-linecap="round"/>
+      <g id="leaves-sm"></g>
+      <g id="flower-sm"></g>
+    </g>
+    <text x="460" y="283" text-anchor="middle" font-size="10" fill="#5c4a2a" font-family="'Syne', sans-serif">Social Media</text>
+
+    <g id="plant-gt">
+      <rect x="548" y="222" width="104" height="46" rx="4" fill="#8B4513"/>
+      <rect x="542" y="214" width="116" height="14" rx="4" fill="#A0522D"/>
+      <line x1="600" y1="214" x2="600" y2="214" id="s-gt" stroke="#3d6e2a" stroke-width="4" stroke-linecap="round"/>
+      <g id="leaves-gt"></g>
+      <g id="flower-gt"></g>
+    </g>
+    <text x="600" y="283" text-anchor="middle" font-size="10" fill="#5c4a2a" font-family="'Syne', sans-serif">Guitar</text>
+
+  </svg>
+</div>
+
+<div class="overall-row">
+  <svg width="72" height="72" viewBox="0 0 72 72" style="flex-shrink:0;">
+    <circle cx="36" cy="36" r="28" fill="none" stroke="rgba(245,245,220,0.10)" stroke-width="7"/>
+    <circle id="ring-arc" cx="36" cy="36" r="28" fill="none" stroke="#006400" stroke-width="7"
+      stroke-dasharray="0 175.9" stroke-linecap="round"
+      transform="rotate(-90 36 36)" style="transition:stroke-dasharray 0.7s ease, stroke 0.5s ease;"/>
+    <text id="ring-num" x="36" y="41" text-anchor="middle" font-size="14" font-weight="700" fill="#F5F5DC" font-family="'Syne',sans-serif">0%</text>
+  </svg>
+  <div class="overall-text">
+    <div class="label">Cycle 2 execution rate</div>
+    <div class="big-pct"><span id="overall-pct">0</span>%</div>
+    <div class="msg" id="overall-msg">Start entering your points to watch the garden grow</div>
+  </div>
+</div>
+
+<p class="target-note">Target: 85%+ execution rate · The 12 Week Year · Ring turns gold at 85%</p>
+
+<script>
+const MAXES = { up:36, rd:13, sm:60, gt:84 };
+const TOTAL_MAX = 193;
+const CX = { up:120, rd:290, sm:460, gt:600 };
+const POT_Y = 214;
+
+const MSGS = [
+  "Start entering your points to watch the garden grow",
+  "Seeds are in — something is stirring underground",
+  "A sprout! Keep showing up daily",
+  "Growing steadily — the roots are strong",
+  "Halfway there and thriving",
+  "Looking lush — momentum is everything now",
+  "Nearly in full bloom — don't stop",
+  "Full bloom. You crushed this cycle."
+];
+
+const PETAL_COLORS = { up:'#668CB3', rd:'#E07A5F', sm:'#FFD700', gt:'#8B6914' };
+const CENTER_COLORS = { up:'#F5F5DC', rd:'#F5F5DC', sm:'#E07A5F', gt:'#FFD700' };
+
+function getEarned(id) {
+  return Math.min(parseFloat(document.getElementById(id+'-earned').value)||0, MAXES[id]);
+}
+
+function pct(id) {
+  return Math.round((getEarned(id) / MAXES[id]) * 100);
+}
+
+function drawPlant(id, p) {
+  const cx = CX[id];
+  const stemEl = document.getElementById('s-'+id);
+  const leavesEl = document.getElementById('leaves-'+id);
+  const flowerEl = document.getElementById('flower-'+id);
+
+  const maxH = 170;
+  const h = Math.round((p / 100) * maxH);
+  const topY = POT_Y - h;
+
+  stemEl.setAttribute('y1', POT_Y);
+  stemEl.setAttribute('y2', Math.max(topY, POT_Y));
+
+  leavesEl.innerHTML = '';
+  flowerEl.innerHTML = '';
+
+  if (p < 4) return;
+
+  const stages = Math.floor(p / 20);
+
+  const leafSets = [
+    { frac:0.28, rx:20, ry:10, angleL:-30, angleR:30, fill:['#4a8c35','#5a9e40'], dur:['3s','3.2s'], delay:['0s','0.4s'] },
+    { frac:0.52, rx:22, ry:11, angleL:-25, angleR:25, fill:['#3d7a2a','#4a8c35'], dur:['2.8s','3.4s'], delay:['0.2s','0.6s'] },
+    { frac:0.74, rx:18, ry:9,  angleL:-20, angleR:20, fill:['#5a9e40','#6ab04c'], dur:['3.1s','2.9s'], delay:['0.1s','0.5s'] },
+  ];
+
+  for (let i = 0; i < Math.min(stages, 3); i++) {
+    const ls = leafSets[i];
+    const ly = POT_Y - Math.round(h * ls.frac);
+    const lx = cx - 20;
+    const rx2 = cx + 20;
+    leavesEl.innerHTML +=
+      `<ellipse cx="${lx}" cy="${ly}" rx="${ls.rx}" ry="${ls.ry}" fill="${ls.fill[0]}" transform="rotate(${ls.angleL},${lx},${ly})" style="animation:leaf-sway ${ls.dur[0]} ease-in-out infinite ${ls.delay[0]};transform-origin:${cx}px ${ly}px;"/>` +
+      `<ellipse cx="${rx2}" cy="${ly}" rx="${ls.rx}" ry="${ls.ry}" fill="${ls.fill[1]}" transform="rotate(${ls.angleR},${rx2},${ly})" style="animation:leaf-sway ${ls.dur[1]} ease-in-out infinite ${ls.delay[1]};transform-origin:${cx}px ${ly}px;"/>`;
+  }
+
+  if (stages >= 4) {
+    const fy = topY + 2;
+    const pc = PETAL_COLORS[id];
+    const cc = CENTER_COLORS[id];
+    for (let i = 0; i < 6; i++) {
+      const angle = i * 60;
+      const rad = angle * Math.PI / 180;
+      const px2 = cx + Math.round(Math.cos(rad) * 13);
+      const py2 = fy + Math.round(Math.sin(rad) * 13);
+      flowerEl.innerHTML += `<ellipse cx="${px2}" cy="${py2}" rx="10" ry="5" fill="${pc}" transform="rotate(${angle},${px2},${py2})" style="animation:sparkle 2s ease-in-out infinite ${(i*0.28).toFixed(2)}s;"/>`;
+    }
+    flowerEl.innerHTML += `<circle cx="${cx}" cy="${fy}" r="8" fill="${cc}"/>`;
+  }
+}
+
+function update() {
+  let totalEarned = 0;
+  ['up','rd','sm','gt'].forEach(id => {
+    const p = pct(id);
+    document.getElementById(id+'-pct').textContent = p + '%';
+    drawPlant(id, p);
+    totalEarned += getEarned(id);
+  });
+
+  const overall = Math.round((totalEarned / TOTAL_MAX) * 100);
+  document.getElementById('overall-pct').textContent = overall;
+  document.getElementById('ring-num').textContent = overall + '%';
+
+  const circ = 2 * Math.PI * 28;
+  const filled = Math.round((overall / 100) * circ);
+  document.getElementById('ring-arc').setAttribute('stroke-dasharray', filled + ' ' + circ);
+
+  const ringColor = overall >= 85 ? '#FFD700' : overall >= 50 ? '#006400' : '#8B4513';
+  document.getElementById('ring-arc').setAttribute('stroke', ringColor);
+
+  const idx = Math.min(Math.floor(overall / 14), MSGS.length - 1);
+  document.getElementById('overall-msg').textContent = MSGS[idx];
+}
+
+update();
+</script>
+</body>
+</html>
